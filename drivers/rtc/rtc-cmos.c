@@ -862,8 +862,8 @@ static void acpi_cmos_wake_setup(struct device *dev)
 	if (acpi_gbl_FADT.flags & ACPI_FADT_S4_RTC_WAKE)
 		dev_info(dev, "RTC can wake from S4\n");
 
-	/* RTC always wakes from S1/S2/S3, and often S4/STD */
-	device_init_wakeup(dev, true);
+	/* Disable RTC wakeups from S1/S2/S3 by default on tablets */
+	device_init_wakeup(dev, false);
 }
 
 static void cmos_check_acpi_rtc_status(struct device *dev,

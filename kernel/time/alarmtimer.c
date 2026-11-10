@@ -96,7 +96,7 @@ static int alarmtimer_rtc_add_device(struct device *dev)
 	pdev = platform_device_register_data(dev, "alarmtimer",
 					     PLATFORM_DEVID_AUTO, NULL, 0);
 	if (!IS_ERR(pdev))
-		device_init_wakeup(&pdev->dev, true);
+		device_init_wakeup(&pdev->dev, false);
 
 	scoped_guard(spinlock_irqsave, &rtcdev_lock) {
 		if (!IS_ERR(pdev) && !rtcdev && try_module_get(rtc->owner)) {
@@ -221,6 +221,9 @@ static int alarmtimer_suspend(struct device *dev)
 	struct rtc_device *rtc;
 	struct rtc_time tm;
 	int i, ret, type;
+
+	if (!device_may_wakeup(dev))
+		return 0;
 
 	scoped_guard(spinlock_irqsave, &freezer_delta_lock) {
 		min = freezer_delta;
