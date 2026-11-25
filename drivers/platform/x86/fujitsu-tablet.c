@@ -155,6 +155,36 @@ static unsigned short keymap_Stylistic_ST5xxx[KEYMAP_LEN] __initdata = {
 	KEY_LEFTALT
 };
 
+/*
+ * Fujitsu Arrows Tab FARV04001Z (FJNB2C3).
+ *
+ * The Windows "Fujitsu Button Driver" (fjbtndrv.sys / ACPI\FUJ0421) reads the
+ * button state from EC registers 0xde/0xdf (indexed through I/O 0xfd70) and
+ * reports bit 3 of register 0xde as an extra shortcut button.  The generic
+ * Lifebook keymap leaves that bit unmapped, so on Android no key event is
+ * generated at all (only MSC_SCAN 3).  Map it to KEY_PROG1 so the userspace
+ * power_helper daemon can open the Android power menu on this button while
+ * the physical power button continues to just turn the display off.
+ */
+static unsigned short keymap_FARV04001Z[KEYMAP_LEN] __initdata = {
+	KEY_RESERVED,
+	KEY_RESERVED,
+	KEY_RESERVED,
+	KEY_PROG1,		/* bit 3 / reg 0xde: extra shortcut button */
+	KEY_SCROLLDOWN,
+	KEY_SCROLLUP,
+	KEY_ROTATE_DISPLAY,
+	KEY_LEFTCTRL,
+	KEY_BRIGHTNESSUP,
+	KEY_BRIGHTNESSDOWN,
+	KEY_DOWN,
+	KEY_UP,
+	KEY_SCROLLUP,
+	KEY_SCROLLDOWN,
+	KEY_LEFTCTRL,
+	KEY_LEFTALT
+};
+
 static struct {
 	struct input_dev *idev;
 	struct fujitsu_config config;
@@ -311,6 +341,13 @@ static void __init fujitsu_dmi_common(const struct dmi_system_id *dmi)
 			sizeof(fujitsu.config.keymap));
 }
 
+static int __init fujitsu_dmi_farv04001z(const struct dmi_system_id *dmi)
+{
+	/* No quirks: just install the model-specific keymap. */
+	fujitsu_dmi_common(dmi);
+	return 1;
+}
+
 static int __init fujitsu_dmi_lifebook(const struct dmi_system_id *dmi)
 {
 	fujitsu_dmi_common(dmi);
@@ -407,6 +444,15 @@ static const struct dmi_system_id dmi_ids[] __initconst = {
 			DMI_MATCH(DMI_PRODUCT_NAME, "Stylistic ST5")
 		},
 		.driver_data = keymap_Stylistic_ST5xxx
+	},
+	{
+		.callback = fujitsu_dmi_farv04001z,
+		.ident = "Fujitsu Arrows Tab FARV04001Z",
+		.matches = {
+			DMI_MATCH(DMI_SYS_VENDOR, "FUJITSU"),
+			DMI_MATCH(DMI_PRODUCT_NAME, "FARV04001Z")
+		},
+		.driver_data = keymap_FARV04001Z
 	},
 	{
 		.callback = fujitsu_dmi_lifebook,
